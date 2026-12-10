@@ -16,7 +16,7 @@
 
 <p align="center"><sub>Top: the noisy image x<sub>t</sub> at each of 50 sampling steps. Bottom: the model's prediction of the finished digit at that step. Guidance weight 2.</sub></p>
 
-Everything here is written from scratch, including the noise schedule, the U-Net, classifier-free guidance, the DDPM and DDIM samplers and the evaluation. The model has 1.14 million parameters and was trained for 6,000 steps (100 minutes) on the CPU of an ordinary laptop. No GPU was used and no data was downloaded: MNIST was read from the local Keras cache.
+Everything here is written from scratch, including the noise schedule, the U-Net, classifier-free guidance, the DDPM and DDIM samplers and the evaluation. The model has 1.14 million parameters and was trained for 6,000 steps (100 minutes) on a laptop CPU, without a GPU.
 
 Sample quality is judged by a separate MNIST classifier (99.6 % test accuracy) that the diffusion model never sees. Its 128-dimensional feature layer gives a Fréchet distance (FID) suited to digits, and its predictions show whether a generated digit is the class that was requested.
 
@@ -39,7 +39,7 @@ Sample quality is judged by a separate MNIST classifier (99.6 % test accuracy) t
 
 **Network.** A U-Net at resolutions 28, 14 and 7 with 32, 64 and 64 channels, one residual block per level on the way down and two on the way up, and self-attention at 7 × 7. The timestep enters through a sinusoidal embedding and the class through a learned embedding; both set a per-channel scale and shift inside every residual block. The final convolution starts at zero, so the untrained network predicts no noise.
 
-**Training.** The network predicts ε with a mean-squared loss (Ho et al., 2020). The class label is replaced by a "no label" token for 10 % of examples, so the same network also learns the unconditional model needed for guidance (Ho and Salimans, 2022). AdamW was used at a peak learning rate of 5 × 10<sup>−4</sup> with 200 warm-up steps and cosine decay, batch 128 and gradient clipping at 1. Sampling uses an exponential moving average of the weights (decay 0.999). Training state is saved every 250 steps; the run was interrupted twice by the host application and resumed from those files. After resuming, the logged loss matched an earlier, uninterrupted run with the same seed to four decimal places (0.0384 at step 3,200 and 0.0374 at step 4,400 in both).
+**Training.** The network predicts ε with a mean-squared loss (Ho et al., 2020). The class label is replaced by a "no label" token for 10 % of examples, so the same network also learns the unconditional model needed for guidance (Ho and Salimans, 2022). AdamW was used at a peak learning rate of 5 × 10<sup>−4</sup> with 200 warm-up steps and cosine decay, batch 128 and gradient clipping at 1. Sampling uses an exponential moving average of the weights (decay 0.999). The full training state is saved every 250 steps, so an interrupted run continues where it stopped. The reported run was resumed twice this way, and its logged loss after each resume matched a separate run with the same seed to four decimal places (0.0384 at step 3,200 and 0.0374 at step 4,400).
 
 **Samplers.** Both samplers work on any evenly spaced subsequence of the 1,000 timesteps:
 - **DDPM** (ancestral) uses the re-spaced variances of Nichol and Dhariwal (2021) and adds fresh noise at every step.
@@ -116,6 +116,8 @@ The loss flattens early, after about 1,000 steps, while sample quality keeps imp
 - One training run and one sampling seed per setting were used; the spread between real-digit subsets (± 0.4 FID) is the best available guide to noise.
 
 ## Reproduce
+
+MNIST is read from Keras's `mnist.npz` file at `~/.keras/datasets/mnist.npz` (the file `keras.datasets.mnist.load_data()` creates); set `MNIST_NPZ` to use a copy elsewhere.
 
 ```bash
 pip install -r requirements.txt

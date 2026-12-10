@@ -1,4 +1,4 @@
-"""MNIST loading. The dataset is read from the Keras cache, so nothing is downloaded."""
+"""MNIST loading from Keras's mnist.npz file (override the location with MNIST_NPZ)."""
 from __future__ import annotations
 
 import os
