@@ -11,3 +11,4 @@ runs/unet/ema_0*.pt
 runs/interrupted/
 eval_*.log
 train.err
+*.err
