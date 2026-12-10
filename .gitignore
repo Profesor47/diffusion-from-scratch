@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+scratch_*/
+*.log
+results/samples/
+runs/*/last.pt
+results/cache/
+runs/unet/last.pt
+runs/unet/ema_0*.pt
+runs/interrupted/
+eval_*.log
+train.err
